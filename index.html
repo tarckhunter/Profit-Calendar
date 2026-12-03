@@ -241,6 +241,10 @@
       <div class="stat-label">Equity (E)</div>
       <div class="stat-value" id="accountEquity">0.00</div>
     </div>
+    <div class="stat-box" id="currentProfitBox">
+      <div class="stat-label">Current Profit (E - C)</div>
+      <div class="stat-value" id="currentProfit">0.00</div>
+    </div>
   </div>
 
   <div id="loader">กำลังโหลดข้อมูลจาก Profit Calendar...</div>
@@ -253,7 +257,7 @@
   <div id="gameTooltip" class="game-tooltip"></div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbxgqsc8k-KRPpyw9VSdaIf2gF39W4TuHnq8zNPW9GzVFJLYk0ddy_c_5AZUoyOWO8TS/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbygQtbg7yiwy0YBCBfCIpis2sEH_FaiUWaGNgGC3M0Mz7wSbTL0-Pe1PUPsazusA7UU/exec";
 
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     const WEEKDAYS = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
@@ -562,26 +566,29 @@
       const winRate = totalActiveDays > 0 ? ((totalWins / totalActiveDays) * 100).toFixed(1) : 0;
       document.getElementById("winRate").textContent = `${winRate}%`;
 
-      // อัปเดต Balance (C) และ Equity (E) พร้อมลูกเล่นเปลี่ยนสีเขียว/แดง
+      // อัปเดต Balance (C) และ Equity (E) (สีปกติเรียบ ๆ)
       const acc = sheetData._account || { balance: 0, equity: 0 };
       const balVal = Number(acc.balance) || 0;
       const eqVal = Number(acc.equity) || 0;
+      const curProfitVal = Number((eqVal - balVal).toFixed(2));
 
       document.getElementById("accountBalance").textContent = balVal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById("accountEquity").textContent = eqVal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      const eqEl = document.getElementById("accountEquity");
-      const eqBox = document.getElementById("equityBox");
-      eqEl.textContent = eqVal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      // อัปเดตช่อง Current Profit (Equity - Balance) พร้อมเปลี่ยนสีเขียว/แดง
+      const cpEl = document.getElementById("currentProfit");
+      const cpBox = document.getElementById("currentProfitBox");
+      cpEl.textContent = formatNum(curProfitVal);
 
-      if (eqVal > balVal) {
-        eqEl.className = "stat-value text-win";
-        eqBox.className = "stat-box eq-win";
-      } else if (eqVal < balVal) {
-        eqEl.className = "stat-value text-loss";
-        eqBox.className = "stat-box eq-loss";
+      if (curProfitVal > 0) {
+        cpEl.className = "stat-value text-win";
+        cpBox.className = "stat-box eq-win";
+      } else if (curProfitVal < 0) {
+        cpEl.className = "stat-value text-loss";
+        cpBox.className = "stat-box eq-loss";
       } else {
-        eqEl.className = "stat-value";
-        eqBox.className = "stat-box";
+        cpEl.className = "stat-value";
+        cpBox.className = "stat-box";
       }
     }
 
