@@ -539,6 +539,18 @@
         }
       });
 
+      // ดึงข้อมูลพอร์ต Balance (C), Equity (E) และ Start Month Equity (F2)
+      const acc = sheetData._account || { balance: 0, equity: 0, startMonthEquity: 0 };
+      const balVal = Number(acc.balance) || 0;
+      const eqVal = Number(acc.equity) || 0;
+      const startMonthEqVal = Number(acc.startMonthEquity) || 0;
+      const curProfitVal = Number((eqVal - balVal).toFixed(2));
+
+      // คำนวณกำไรเดือนนี้จาก Equity - F2 (เมื่ออยู่ในปีปัจจุบันและมีค่า F2)
+      const displayMonthTotal = (selectedYear === actualCurrentYear && startMonthEqVal > 0)
+        ? Number((eqVal - startMonthEqVal).toFixed(2))
+        : currentMonthTotal;
+
       // ดึงยอดกำไร/ขาดทุนของวันนี้
       const todayVal = (sheetData[todayMonthName] && sheetData[todayMonthName][todayKey] !== undefined) 
         ? sheetData[todayMonthName][todayKey] 
@@ -549,11 +561,11 @@
       netEl.textContent = formatNum(yearlyTotal);
       netEl.className = "stat-value " + (yearlyTotal > 0 ? "text-win" : (yearlyTotal < 0 ? "text-loss" : ""));
 
-      // อัปเดตกล่องกำไรเดือนนี้
+      // อัปเดตกล่องกำไรเดือนนี้ (Equity - F2)
       document.getElementById("currentMonthLabel").textContent = `กำไรเดือนนี้ (${MONTHS[currentMonthIndex]} ${selectedYear})`;
       const cmEl = document.getElementById("currentMonthNet");
-      cmEl.textContent = formatNum(currentMonthTotal);
-      cmEl.className = "stat-value " + (currentMonthTotal > 0 ? "text-win" : (currentMonthTotal < 0 ? "text-loss" : ""));
+      cmEl.textContent = formatNum(displayMonthTotal);
+      cmEl.className = "stat-value " + (displayMonthTotal > 0 ? "text-win" : (displayMonthTotal < 0 ? "text-loss" : ""));
 
       // อัปเดตกล่องกำไรวันนี้
       document.getElementById("todayLabel").textContent = `กำไรวันนี้ (${todayKey})`;
@@ -567,11 +579,6 @@
       document.getElementById("winRate").textContent = `${winRate}%`;
 
       // อัปเดต Balance (C) และ Equity (E) (สีปกติเรียบ ๆ)
-      const acc = sheetData._account || { balance: 0, equity: 0 };
-      const balVal = Number(acc.balance) || 0;
-      const eqVal = Number(acc.equity) || 0;
-      const curProfitVal = Number((eqVal - balVal).toFixed(2));
-
       document.getElementById("accountBalance").textContent = balVal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       document.getElementById("accountEquity").textContent = eqVal.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
